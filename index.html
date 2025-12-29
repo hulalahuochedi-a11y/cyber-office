@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CYBER_MINER_V3.0</title>
+    <style>
+        :root { --blue: #00f3ff; --pink: #ff00ff; --green: #00ff41; --bg: #050505; }
+        * { box-sizing: border-box; }
+        body { background: var(--bg); color: var(--blue); font-family: 'Consolas', 'Monaco', monospace; margin: 0; overflow: hidden; display: flex; flex-direction: column; height: 100vh; }
+        
+        /* 氛围滤镜：扫描线 */
+        body::before { content: " "; display: block; position: absolute; top: 0; left: 0; bottom: 0; right: 0; background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.15) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03)); z-index: 10; background-size: 100% 3px, 2px 100%; pointer-events: none; }
+
+        .header { padding: 20px; border-bottom: 1px double var(--blue); display: flex; justify-content: space-between; align-items: center; background: rgba(0, 243, 255, 0.03); position: relative; z-index: 20; }
+        .balance-display { color: var(--pink); font-size: 1.4rem; font-weight: bold; text-shadow: 0 0 8px var(--pink); }
+
+        .container { flex: 1; padding: 20px; display: flex; flex-direction: column; gap: 15px; position: relative; z-index: 20; }
+        
+        #terminal { flex: 1; border: 1px solid var(--blue); background: rgba(0,0,0,0.9); padding: 20px; overflow-y: auto; color: var(--green); font-size: 0.9rem; box-shadow: inset 0 0 20px rgba(0, 243, 255, 0.1); border-radius: 4px; }
+
+        .work-zone { display: flex; gap: 15px; padding: 20px; border: 1px solid var(--pink); border-radius: 4px; background: rgba(255, 0, 255, 0.05); }
+        .target-box { background: #000; padding: 10px 20px; border: 1px dashed var(--blue); font-size: 1.5rem; color: #fff; letter-spacing: 5px; }
+        
+        input { flex: 1; background: transparent; border: 1px solid var(--blue); color: var(--blue); padding: 10px 15px; font-size: 1.2rem; outline: none; }
+        input:focus { border-color: var(--pink); box-shadow: 0 0 10px var(--pink); }
+
+        .hint { text-align: center; color: #555; font-size: 0.8rem; margin-bottom: 10px; }
+
+        /* 伪装模式 - Excel */
+        #boss-mode { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #fff; z-index: 99999; color: #333; padding: 40px; font-family: 'Segoe UI', Tahoma, sans-serif; overflow: auto; }
+        .excel-table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        .excel-table th, .excel-table td { border: 1px solid #ccc; padding: 8px; text-align: left; font-size: 12px; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div>SYSTEM: ACTIVE_NODE_772</div>
+    <div class="balance-display">CREDITS: <span id="balance">0.00</span> CR</div>
+    <div style="font-size: 0.7rem; color: #444;">SECURITY: MASKED</div>
+</div>
+
+<div class="container">
+    <div id="terminal">
+        <div>> 初始化深度链接...</div>
+        <div>> 握手成功。正在进入“影子办公室”...</div>
+        <div>> 当前模式：数据碎片收割 (Data Harvesting)</div>
+        <div style="color: #fff; margin-top: 10px;">[系统指令]：输入框中填入括号内的校验码并按回车。</div>
+    </div>
+
+    <div class="work-zone">
+        <div id="target-code" class="target-box">LOADING</div>
+        <input type="text" id="user-input" placeholder="输入校验码并回车..." autocomplete="off">
+    </div>
+    
+    <div class="hint">[ 警告：老板经过时，请迅速按下 ESC 键 ]</div>
+</div>
+
+<div id="boss-mode">
+    <div style="background: #217346; color: white; padding: 10px; margin-bottom: 20px;">Excel - 2025_Q4_Financial_Forecast.xlsx</div>
+    <table class="excel-table">
+        <tr style="background: #f3f3f3;"><th>Row</th><th>Project Name</th><th>Status</th><th>Budget</th><th>Owner</th></tr>
+        <tr><td>1</td><td>Cloud Infrastructure Alpha</td><td>In Progress</td><td>$45,000</td><td>Tech Ops</td></tr>
+        <tr><td>2</td><td>Global Marketing Campaign</td><td>Review</td><td>$12,500</td><td>Marketing</td></tr>
+        <tr><td>3</td><td>User Retention Analysis</td><td>Completed</td><td>$8,900</td><td>Data Sci</td></tr>
+        <tr><td>4</td><td>Employee Benefits Update</td><td>Pending</td><td>$2,200</td><td>HR</td></tr>
+    </table>
+    <p style="color: #999; margin-top: 20px;">Auto-saving to OneDrive...</p>
+</div>
+
+<script>
+    let credits = parseFloat(localStorage.getItem('cyber_credits')) || 0;
+    let currentCode = "";
+    const terminal = document.getElementById('terminal');
+    const input = document.getElementById('user-input');
+
+    // 更新界面
+    function updateDisplay() {
+        document.getElementById('balance').innerText = credits.toFixed(2);
+        localStorage.setItem('cyber_credits', credits);
+    }
+
+    // 生成新任务
+    function generateTask() {
+        const pool = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        currentCode = "";
+        for(let i=0; i<4; i++) {
+            currentCode += pool.charAt(Math.floor(Math.random() * pool.length));
+        }
+        document.getElementById('target-code').innerText = currentCode;
+    }
+
+    // 输出日志
+    function log(msg, isSuccess) {
+        const div = document.createElement('div');
+        div.style.margin = "2px 0";
+        div.innerHTML = `<span style="color:#444">[${new Date().toLocaleTimeString()}]</span> ${isSuccess ? '>>' : '!!'} ${msg}`;
+        terminal.appendChild(div);
+        terminal.scrollTop = terminal.scrollHeight;
+    }
+
+    // 输入监听
+    input.addEventListener('keypress', (e) => {
+        if(e.key === 'Enter') {
+            const val = input.value.toUpperCase().trim();
+            if(val === currentCode) {
+                credits += 0.05; // 每单5分
+                log(`成功收割数据碎片！获得 0.05 信用筹码。`, true);
+                updateDisplay();
+                generateTask();
+            } else {
+                log(`校验错误！链路连接不稳。`, false);
+            }
+            input.value = "";
+        }
+    });
+
+    // 老板键：ESC
+    window.addEventListener('keydown', (e) => {
+        if(e.key === 'Escape') {
+            const boss = document.getElementById('boss-mode');
+            boss.style.display = boss.style.display === 'block' ? 'none' : 'block';
+        }
+    });
+
+    // 启动
+    updateDisplay();
+    generateTask();
+</script>
+
+</body>
+</html>
